@@ -1,0 +1,79 @@
+# CRWD – Campaign Performance site
+
+A static website that reads a Google Sheet and shows clients their KOL campaign results:
+
+**All projects → Project → Campaign → KOL post**, with views, engagements, engagement rate (ER), spend, CPM, CTR, conversions, CPA, tier and platform. Hosted free on GitHub Pages. You don't need to build anything: edit the sheet and the site updates on the next page load.
+
+## 1. Connect the Google Sheet (one-time)
+
+1. Open the sheet → **Share** → General access: **Anyone with the link** → **Viewer**.
+2. Open `assets/js/config.js` and check:
+   - `sheetId` – already set to your sheet.
+   - `postsTab` – the name of the tab with **one row per KOL post**. Leave it blank to use the first tab.
+3. Commit. The yellow "sample data" banner disappears once the sheet loads.
+
+**More reliable option:** In Google Sheets, go to **File → Share → Publish to web**, pick the posts tab and **CSV**, then publish. Paste the link into `csvUrl` in `config.js`. Published CSV keeps every value exactly as shown in the sheet. The other method (link sharing) can drop cells when a column mixes text and numbers, for example `12,5K` alongside `12500`.
+
+## 2. How the sheet should look
+
+One row per post. Column names are matched automatically, in English or Indonesian, and title rows above the headers are fine. Typical columns:
+
+| Field | Headers it recognises (examples) |
+|---|---|
+| Client | Client, Brand, Company |
+| Project | Project, Project Name, Program |
+| Campaign | Campaign, Campaign Name, Wave, Phase |
+| KOL | KOL, KOL Name, Nama KOL, Influencer, Creator, Talent |
+| Handle | Handle, Username, IG Username |
+| Platform | Platform, Channel (IG/TT/YT are understood) |
+| Tier | Tier, KOL Tier (if missing, worked out from Followers) |
+| Format | Content Type, Format, Deliverable |
+| Post date | Post Date, Date, Tanggal Posting |
+| Link | Post Link, Link Konten, URL |
+| Numbers | Followers, Views, Reach, Impressions, Likes, Comments/Komentar, Shares, Saves, Engagement, Link Clicks, Conversions/Orders/Sales |
+| Cost | KOL Fee, Cost, Rate Card, Harga KOL, Spend |
+| Optional ratios | ER, CPM, CTR, CPA (only used on a single post's page) |
+
+- Numbers can be written as `Rp 5.000.000`, `1.234.567`, `12,5K`, `1,2 jt`, `150rb` or `4,5%`.
+- Dates are read as day first (`03/11/2026`). Change `dateOrder` in `config.js` if needed.
+- Rows that start with "Total" are skipped, so totals aren't counted twice.
+- If a column isn't picked up, map it in `config.js` under `columns`, for example `views: "Views (7 days)"`.
+- Project and campaign are taken from the post rows. If there's no Project column, Client is used.
+
+## 3. How the metrics are calculated
+
+- **Engagements** = likes + comments + shares + saves, or the sheet's own Engagement column if it has one.
+- **ER** = engagements ÷ views. Change `erBase` to `"reach"` or `"followers"` if you report it differently.
+- **CPM** = cost ÷ views × 1,000 · **CTR** = clicks ÷ views · **CPA** = cost ÷ conversions.
+- Campaign and project figures are worked out from **totals**, not by averaging each post's ratio. For example, campaign CPM = total spend ÷ total views × 1,000. Posts missing either number are left out of that ratio.
+- On a single post's page, ER, CPM, CTR and CPA typed into the sheet take priority. If the sheet's ER uses a different base (such as followers), a post's ER can differ from the campaign figure. Set `erBase` to match the sheet.
+
+## 4. Sharing with clients
+
+- Full site: `https://ivan-hasjim.github.io/crwd/`
+- One client only: `https://ivan-hasjim.github.io/crwd/?client=Brand%20Name`. This matches the Client (or Project) column.
+- Sample data preview: add `?demo=1`.
+
+⚠️ **This is not private.** Anyone with the site link, or the sheet link (the sheet ID is in `config.js`), can see **all** rows and **all** tabs of the sheet, including other clients and KOL fees. The `?client=` filter is a convenience, not security. Until the login portal exists:
+- connect a separate reporting sheet that holds only client-safe data, not the internal tracker with margins or rate cards, and
+- avoid sending the site link to clients who shouldn't see each other's campaigns.
+
+## 5. Custom domain later
+
+When the domain is ready: Repo **Settings → Pages → Custom domain**. Enter e.g. `reports.yourdomain.com`, then add a CNAME DNS record pointing to `ivan-hasjim.github.io`.
+
+## Files
+
+```
+index.html               page shell
+assets/js/config.js      ← settings (sheet, tab, columns, metric options)
+assets/js/data.js        loads the sheet, matches columns, cleans numbers, calculates metrics
+assets/js/app.js         pages, charts, tables, CSV download
+assets/css/style.css     styling (light + dark mode)
+assets/vendor/           Chart.js (bundled, no CDN)
+data/demo.csv            sample data (fictional), shown when the sheet can't load
+```
+
+## Next step: client login portal
+
+GitHub Pages can only host public files, so a real portal needs a small backend. For example, Supabase or Firebase Auth plus a data API, or Google Apps Script checking a signed-in Google account. That backend serves each client only their own rows. The pages here can be reused as they are; only `data.js` changes, to fetch from the authenticated API.
