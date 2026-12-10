@@ -55,7 +55,7 @@
     const any = (f) => posts.some((p) => p[f] != null && p[f] !== "");
     const A = new Set(["posts"]);
     ["views", "reach", "impressions", "cost", "conversions", "gmv", "likes", "comments", "shares", "saves", "savesShares", "followers",
-      "platform", "tier", "format", "hook", "date", "url", "handle", "clicks"].forEach((f) => any(f) && A.add(f));
+      "platform", "tier", "format", "hook", "date", "asOf", "url", "handle", "clicks"].forEach((f) => any(f) && A.add(f));
     if (any("engagement") || any("er") || any("likes")) { A.add("engagement"); A.add("er"); }
     if (any("roas") || (A.has("gmv") && A.has("cost"))) { A.add("roas"); A.add("gmv"); }
     if ((A.has("cost") && A.has("views")) || any("cpm") || any("cpv")) { A.add("cpm"); A.add("cpv"); }
@@ -344,7 +344,7 @@
       { key: "platform", label: "Content", sort: (r) => lc(r.platform + r.format), render: (r) => `${r.platform ? `<span class="tag">${esc(r.platform)}</span>` : ""}${r.format ? `<div class="muted">${esc(r.format)}</div>` : ""}`, show: has("platform") ? "platform" : "format" },
       { key: "hook", label: "Hook / angle", cls: "wrapcell", sort: (r) => lc(r.hook), render: (r) => esc(r.hook), show: "hook" },
       { key: "tier", label: "Tier", sort: (r) => tierRank(r.tier), render: (r) => (r.tier ? `<span class="tag">${esc(r.tier)}</span>` : ""), show: "tier" },
-      { key: "date", label: "Posted", render: (r) => `<span class="muted">${fmt.date(r.date)}</span>`, show: "date" },
+      { key: "date", label: "Posted", sort: (r) => r.date || r.asOf, render: (r) => `${r.date ? fmt.date(r.date) : ""}${r.ageDays != null ? `<div class="muted">stats at day ${r.ageDays}</div>` : r.asOf ? `<div class="muted">stats as of ${fmt.date(r.asOf)}</div>` : ""}`, show: has("date") ? "date" : "asOf" },
       { key: "followers", label: "Followers", num: true, render: (r) => fmt.compact(r.followers), show: "followers" },
       ...metricCols((r) => r.a),
       { key: "savesShares", label: "Saves / shares", num: true, render: (r) => fmt.int(r.savesShares), foot: (a) => fmt.int(a.savesShares), show: "savesShares" },
@@ -399,9 +399,10 @@
 
     app.innerHTML = `
       <div class="page-head"><div><div class="eyebrow">${eyebrow}</div><h1>${esc(campaign)}</h1>
-        <div class="sub">${fmt.int(a.posts)} posts · ${fmt.int(a.kols)} KOLs${platforms.length ? " · " + platforms.map(esc).join(", ") : ""}${a.start ? " · " + fmt.range(a.start, a.end) : ""}${filtered}</div></div>
+        <div class="sub">${fmt.int(a.posts)} posts · ${fmt.int(a.kols)} KOLs${platforms.length ? " · " + platforms.map(esc).join(", ") : ""}${a.start ? " · " + fmt.range(a.start, a.end) : ""}${a.asOf ? " · stats as of " + fmt.date(a.asOf) : ""}${filtered}</div></div>
         <button class="btn" id="dlCsv" type="button">Download CSV</button></div>
       <p class="headline">${headline}</p>
+      ${a.ageMin != null && a.ageMax - a.ageMin > 7 ? `<p class="caveat">▲ Stats were captured between day ${a.ageMin} and day ${a.ageMax} after posting. Newer posts haven't finished collecting views and sales yet, so compare KOLs with care.</p>` : ""}
       ${platforms.length > 1 || tiers.length > 1 ? `<div class="filters">
         ${platforms.length > 1 ? `<label>Platform <select id="fPlatform">${opt(platforms, F.platform, "All platforms")}</select></label>` : ""}
         ${tiers.length > 1 ? `<label>Tier <select id="fTier">${opt(tiers, F.tier, "All tiers")}</select></label>` : ""}
@@ -427,7 +428,7 @@
     const a = D.aggregate([p]);
     const camp = D.aggregate(campRows);
     const platInFormat = p.platform && p.format && new RegExp({ Instagram: "insta|\\big\\b", YouTube: "youtube|\\byt\\b" }[p.platform] || p.platform, "i").test(p.format);
-    const meta = [!platInFormat && p.platform, p.format, p.tier && `${p.tier} tier`, p.followers != null && `${fmt.compact(p.followers)} followers`, p.date && `Posted ${fmt.date(p.date)}`, p.status].filter(Boolean).map(esc).join(" · ");
+    const meta = [!platInFormat && p.platform, p.format, p.tier && `${p.tier} tier`, p.followers != null && `${fmt.compact(p.followers)} followers`, p.date && `Posted ${fmt.date(p.date)}`, p.asOf && `Stats as of ${fmt.date(p.asOf)}${p.ageDays != null ? ` (day ${p.ageDays})` : ""}`, p.status].filter(Boolean).map(esc).join(" · ");
     const detail = [["Likes", p.likes], ["Comments", p.comments], ["Shares", p.shares], ["Saves", p.saves], ["Saves / shares", p.savesShares], ["Reach", p.reach], ["Impressions", p.impressions], ["Link clicks", p.clicks]].filter(([, v]) => v != null);
     let rank = "";
     if (has("roas") && campRows.length > 1 && a.roas != null) {
@@ -449,10 +450,11 @@
   }
 
   // ---------- CSV export ----------
+  const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   function downloadCsv(name, rows) {
     const g = (k) => (r) => D.aggregate([r])[k];
     const cols = [["Client", (r) => r.client], ["Project", (r) => r.project], ["Campaign", (r) => r.campaign], ["KOL", (r) => r.kol], ["Handle", (r) => r.handle], ["Platform", (r) => r.platform], ["Format", (r) => r.format], ["Hook / angle", (r) => r.hook], ["Tier", (r) => r.tier],
-      ["Post date", (r) => (r.date ? r.date.toISOString().slice(0, 10) : "")], ["Link", (r) => r.url], ["Followers", (r) => r.followers], ["Spend", (r) => r.cost], ["Views", (r) => r.views], ["CPV", g("cpv")], ["CPM", g("cpm")],
+      ["Post date", (r) => (r.date ? isoDay(r.date) : "")], ["Data as of", (r) => (r.asOf ? isoDay(r.asOf) : "")], ["Days after posting", (r) => r.ageDays], ["Link", (r) => r.url], ["Followers", (r) => r.followers], ["Spend", (r) => r.cost], ["Views", (r) => r.views], ["CPV", g("cpv")], ["CPM", g("cpm")],
       ["Engagements", g("engagement")], ["ER", g("er")], ["Saves / shares", (r) => r.savesShares], ["CTR", g("ctr")], [salesLabel, (r) => r.conversions], ["Cost per sale", g("cpa")], ["GMV", g("gmv")], ["ROAS", g("roas")]];
     const used = cols.filter(([, f]) => rows.some((r) => f(r) != null && f(r) !== ""));
     const q = (v) => (v == null ? "" : typeof v === "number" ? String(Math.round(v * 10000) / 10000) : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));

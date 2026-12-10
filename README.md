@@ -30,7 +30,8 @@ One row per post. Column names are matched automatically, in English or Indonesi
 | Format | Format, Content Type, Deliverable (Platform is read from it when there's no Platform column, e.g. "IG Reels (30s)" → Instagram) |
 | Hook / angle | Hook / Angle, Hook, Creative Angle |
 | Post date | Post Date, Date, Tanggal Posting |
-| Link | Post Link, Link Konten, URL |
+| Data as of | Data As Of, Stats As Of, Capture Date: the date the row's stats were captured |
+| Link | Post Link, Link Konten, URL (`https://` optional) |
 | Numbers | Followers, Views, Reach, Impressions, Likes, Comments/Komentar, Shares, Saves, Saves / Shares, Engagement, Link Clicks, Sales/Orders/Conversions |
 | Spend | Total Spend, KOL Fee, Cost, Rate Card, Harga KOL |
 | Sales value | Gross Merchandise Value (GMV), GMV, Revenue, Omzet |
@@ -38,6 +39,7 @@ One row per post. Column names are matched automatically, in English or Indonesi
 
 - Numbers can be written as `Rp 5.000.000`, `1.234.567`, `12,5K`, `1,2 jt`, `150rb` or `4,5%`.
 - Dates are read as day first (`03/11/2026`). Change `dateOrder` in `config.js` if needed.
+- **Data As Of** shows as "stats at day N" next to each post. If posts in one campaign were captured more than 7 days apart (e.g. day 2 vs day 19), the campaign page shows a warning, because newer posts are still collecting views and sales.
 - Rows that start with "Total" are skipped, so totals aren't counted twice.
 - If a column isn't picked up, map it in `config.js` under `columns`, for example `views: "Views (7 days)"`.
 - Project and campaign are taken from the post rows. If there's no Project column, Client is used.

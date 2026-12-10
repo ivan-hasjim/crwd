@@ -13,6 +13,7 @@
     tier: ["tier", "koltier", "influencertier", "kolcategory", "size"],
     hook: ["hookangle", "hook", "angle", "creativeangle", "contentangle", "concept", "hookcontent"],
     format: ["format", "contenttype", "contentformat", "posttype", "deliverable", "type"],
+    asOf: ["dataasof", "asof", "asofdate", "statsasof", "datacapturedate", "capturedate", "datecaptured", "snapshotdate", "reportingdate", "datapertanggal"],
     date: ["postdate", "date", "publishdate", "postingdate", "dateposted", "livedate", "golivedate", "uploaddate", "tanggal", "tanggalposting"],
     url: ["postlink", "posturl", "link", "url", "contentlink", "linkpost", "linkkonten", "linkpostingan"],
     followers: ["followers", "follower", "followercount", "totalfollowers", "subscribers"],
@@ -194,8 +195,13 @@
       const p = { id: posts.length };
       for (const f of ["client", "project", "campaign", "kol", "handle", "platform", "tier", "format", "hook", "status"]) p[f] = get(r, f);
       p.kol = kol;
-      p.url = /^https?:\/\//i.test(get(r, "url")) ? get(r, "url") : "";
+      const link = get(r, "url");
+      // accept "instagram.com/p/..." without https://
+      p.url = /^https?:\/\//i.test(link) ? link : /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+\/\S*$/i.test(link) ? "https://" + link : "";
       p.date = parseDate(get(r, "date"));
+      p.asOf = parseDate(get(r, "asOf"));
+      // how many days after posting the stats were captured
+      p.ageDays = p.date && p.asOf && p.asOf >= p.date ? Math.round((p.asOf - p.date) / 864e5) : null;
       for (const f of NUMERIC) {
         let v = parseNum(get(r, f));
         if (v != null && RATIO.includes(f) && v > 1) v = v / 100; // "4.5" in an ER column means 4.5%
@@ -287,6 +293,11 @@
     const dates = rows.map((r) => r.date).filter(Boolean).sort((x, y) => x - y);
     a.start = dates[0] || null;
     a.end = dates[dates.length - 1] || null;
+    const asOfs = rows.map((r) => r.asOf).filter(Boolean).sort((x, y) => x - y);
+    a.asOf = asOfs[asOfs.length - 1] || null;
+    const ages = rows.map((r) => r.ageDays).filter((v) => v != null);
+    a.ageMin = ages.length ? Math.min(...ages) : null;
+    a.ageMax = ages.length ? Math.max(...ages) : null;
     return a;
   }
 
@@ -306,6 +317,8 @@
       if (bad.length) out.push({ label, formula, count: bad.length, example: bad[0], calc: calc(bad[0]) });
     }
     const highEr = posts.filter((r) => { const b = erBaseOf(r), e = engagementOf(r); return e != null && b && e / b > 0.15; });
+    const badAsOf = posts.filter((r) => r.date && r.asOf && r.asOf < r.date);
+    if (badAsOf.length) out.push({ label: "Data As Of before Post Date", formula: "the capture date should be on or after the post date", count: badAsOf.length, example: badAsOf[0] });
     if (highEr.length) out.push({ label: "ER above 15%", formula: "unusually high; check the Engagement column", count: highEr.length, example: highEr[0] });
     return out;
   }
