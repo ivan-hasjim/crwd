@@ -8,9 +8,10 @@
     project: ["project", "projectname", "projecttitle", "program", "programme"],
     campaign: ["campaign", "campaignname", "campaigntitle", "activation", "wave", "phase"],
     kol: ["kol", "kolname", "namakol", "influencer", "influencername", "creator", "creatorname", "talent", "talentname", "name"],
-    handle: ["handle", "username", "igusername", "tiktokusername", "accounthandle", "socialhandle", "account"],
+    handle: ["kolhandle", "handle", "username", "igusername", "tiktokusername", "accounthandle", "socialhandle", "account"],
     platform: ["platform", "channel", "socialplatform", "socialmedia", "media"],
     tier: ["tier", "koltier", "influencertier", "kolcategory", "size"],
+    hook: ["hookangle", "hook", "angle", "creativeangle", "contentangle", "concept", "hookcontent"],
     format: ["format", "contenttype", "contentformat", "posttype", "deliverable", "type"],
     date: ["postdate", "date", "publishdate", "postingdate", "dateposted", "livedate", "golivedate", "uploaddate", "tanggal", "tanggalposting"],
     url: ["postlink", "posturl", "link", "url", "contentlink", "linkpost", "linkkonten", "linkpostingan"],
@@ -21,18 +22,22 @@
     likes: ["likes", "like", "hearts"],
     comments: ["comments", "comment", "komentar"],
     shares: ["shares", "share", "reposts"],
+    savesShares: ["savesshares", "sharessaves", "savesandshares", "savesshare"],
     saves: ["saves", "save", "saved", "bookmarks", "favorites"],
     engagement: ["engagement", "engagements", "totalengagement", "totalengagements", "interactions"],
     er: ["er", "engagementrate", "erpct"],
     clicks: ["clicks", "click", "linkclicks", "linkclick", "swipeups"],
     conversions: ["conversions", "conversion", "purchases", "orders", "sales", "signups", "acquisitions", "leads", "installs"],
-    cost: ["cost", "fee", "kolfee", "ratecard", "rate", "spend", "totalcost", "price", "harga", "hargakol", "amount"],
-    cpm: ["cpm"],
-    ctr: ["ctr"],
-    cpa: ["cpa"],
+    cost: ["totalspend", "cost", "fee", "kolfee", "ratecard", "rate", "spend", "totalcost", "price", "harga", "hargakol", "amount"],
+    gmv: ["gmv", "grossmerchandisevalue", "grossmerchandisevaluegmv", "salesvalue", "revenue", "omzet"],
+    roas: ["roas", "roasreturnonadspend", "returnonadspend"],
+    cpm: ["cpm", "costpermille", "costperthousand"],
+    cpv: ["cpv", "costperview", "costperviewcpv"],
+    ctr: ["ctr", "clickthroughrate", "clickthroughratectr"],
+    cpa: ["cpa", "costperacquisition", "costperacquisitioncpa", "costpersale"],
     status: ["status", "poststatus"],
   };
-  const NUMERIC = ["followers", "views", "reach", "impressions", "likes", "comments", "shares", "saves", "engagement", "er", "clicks", "conversions", "cost", "cpm", "ctr", "cpa"];
+  const NUMERIC = ["followers", "views", "reach", "impressions", "likes", "comments", "shares", "saves", "savesShares", "engagement", "er", "clicks", "conversions", "cost", "gmv", "roas", "cpm", "cpv", "ctr", "cpa"];
   const RATIO = ["er", "ctr"]; // stored as fractions (0.045 = 4.5%)
 
   const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -187,7 +192,7 @@
       // skip total / subtotal rows wherever the word sits
       if (r.slice(0, 6).some((c) => /^\s*(grand\s*)?(sub)?total\b/i.test(c || ""))) return;
       const p = { id: posts.length };
-      for (const f of ["client", "project", "campaign", "kol", "handle", "platform", "tier", "format", "status"]) p[f] = get(r, f);
+      for (const f of ["client", "project", "campaign", "kol", "handle", "platform", "tier", "format", "hook", "status"]) p[f] = get(r, f);
       p.kol = kol;
       p.url = /^https?:\/\//i.test(get(r, "url")) ? get(r, "url") : "";
       p.date = parseDate(get(r, "date"));
@@ -198,10 +203,10 @@
       }
       if (!p.kol && !p.url) return; // a post must name a KOL or link to the content
       // fill hierarchy gaps
-      p.project = p.project || p.client || "All projects";
+      p.project = p.project || p.client || CFG.defaultProjectName || "All posts";
       p.client = p.client || p.project;
       p.campaign = p.campaign || p.project;
-      p.platform = normalisePlatform(p.platform);
+      p.platform = normalisePlatform(p.platform) || platformFromFormat(p.format);
       p.tier = p.tier || tierFor(p.followers) || "";
       if (p.handle && !p.handle.startsWith("@") && !/\s/.test(p.handle) && !/^https?:/.test(p.handle)) p.handle = "@" + p.handle;
       if (!get(r, "kol")) p.kol = p.handle || p.kol;
@@ -213,6 +218,17 @@
     const fieldsFound = Object.keys(M);
     const headersUsed = Object.fromEntries(Object.entries(M).map(([f, i]) => [f, header[i]]));
     return { posts, fieldsFound, headersUsed };
+  }
+
+  // "TikTok Video (45s)" -> TikTok, "IG Reels (30s)" -> Instagram, "YouTube Dedicated" -> YouTube
+  function platformFromFormat(f) {
+    const s = " " + String(f || "").toLowerCase() + " ";
+    if (/tiktok|\btt\b/.test(s)) return "TikTok";
+    if (/instagram|\big\b|reel|story|stories|feed/.test(s)) return "Instagram";
+    if (/youtube|\byt\b|shorts/.test(s)) return "YouTube";
+    if (/twitter|\bx\b/.test(s)) return "X";
+    if (/facebook|\bfb\b/.test(s)) return "Facebook";
+    return "";
   }
 
   function normalisePlatform(s) {
@@ -241,28 +257,57 @@
     }
     return n ? a / b : null;
   }
+  // Raw amounts, back-filled from a ratio only when the raw column is missing
+  const audienceOf = (r) => r.views ?? r.impressions;
+  const engagementOf = (r) => r.engagement ?? (r.er != null && erBaseOf(r) ? r.er * erBaseOf(r) : null);
+  const clicksOf = (r) => r.clicks ?? (r.ctr != null && audienceOf(r) ? r.ctr * audienceOf(r) : null);
+  const gmvOf = (r) => r.gmv ?? (r.roas != null && r.cost != null ? r.roas * r.cost : null);
+
   function aggregate(rows) {
     const s = (f) => sum(...rows.map((r) => r[f]));
-    const audience = (r) => r.views ?? r.impressions;
+    const sf = (fn) => sum(...rows.map(fn));
     const a = {
       posts: rows.length,
       kols: new Set(rows.map((r) => (r.kol || r.handle).toLowerCase()).filter(Boolean)).size,
       views: s("views"), reach: s("reach"), impressions: s("impressions"), followers: s("followers"),
-      likes: s("likes"), comments: s("comments"), shares: s("shares"), saves: s("saves"),
-      engagement: s("engagement"), clicks: s("clicks"), conversions: s("conversions"), cost: s("cost"),
+      likes: s("likes"), comments: s("comments"), shares: s("shares"), saves: s("saves"), savesShares: s("savesShares"),
+      engagement: sf(engagementOf), clicks: sf(clicksOf), conversions: s("conversions"), cost: s("cost"), gmv: sf(gmvOf),
     };
-    // Single post: keep any ER/CPM/CTR/CPA typed into the sheet
     const one = rows.length === 1 ? rows[0] : null;
-    a.er = one?.er ?? pairSum(rows, (r) => r.engagement, erBaseOf);
-    a.cpm = one?.cpm ?? (() => { const v = pairSum(rows, (r) => r.cost, audience); return v == null ? null : v * 1000; })();
-    a.cpv = pairSum(rows, (r) => r.cost, (r) => r.views);
-    a.cpe = pairSum(rows, (r) => r.cost, (r) => r.engagement);
-    a.ctr = one?.ctr ?? pairSum(rows, (r) => r.clicks, audience);
-    a.cpa = one?.cpa ?? pairSum(rows, (r) => r.cost, (r) => r.conversions);
+    const per = (num, den, k = 1) => { const v = pairSum(rows, num, den); return v == null ? null : v * k; };
+    // Ratios always come from totals (consistent at every level); a sheet ratio is used only if it can't be calculated
+    a.er = per(engagementOf, erBaseOf) ?? one?.er ?? null;
+    a.cpm = per((r) => r.cost, audienceOf, 1000) ?? one?.cpm ?? null;
+    a.cpv = per((r) => r.cost, (r) => r.views) ?? one?.cpv ?? null;
+    a.cpe = per((r) => r.cost, engagementOf);
+    a.ctr = per(clicksOf, audienceOf) ?? one?.ctr ?? null;
+    a.cpa = per((r) => r.cost, (r) => r.conversions) ?? one?.cpa ?? null;
+    a.roas = per(gmvOf, (r) => r.cost) ?? one?.roas ?? null;
+    a.aov = per(gmvOf, (r) => r.conversions);
     const dates = rows.map((r) => r.date).filter(Boolean).sort((x, y) => x - y);
     a.start = dates[0] || null;
     a.end = dates[dates.length - 1] || null;
     return a;
+  }
+
+  // Where the sheet's own ratio columns disagree with the raw numbers (shown with ?check=1)
+  function dataChecks(posts) {
+    const tests = [
+      ["CPV", "cpv", (r) => (r.cost != null && r.views ? r.cost / r.views : null), "Spend ÷ Views"],
+      ["CPM", "cpm", (r) => (r.cost != null && audienceOf(r) ? (r.cost / audienceOf(r)) * 1000 : null), "Spend ÷ Views × 1,000"],
+      ["ROAS", "roas", (r) => (r.gmv != null && r.cost ? r.gmv / r.cost : null), "GMV ÷ Spend"],
+      ["CPA", "cpa", (r) => (r.cost != null && r.conversions ? r.cost / r.conversions : null), "Spend ÷ Sales"],
+      ["ER", "er", (r) => (r.engagement != null && erBaseOf(r) ? r.engagement / erBaseOf(r) : null), "Engagement ÷ " + CFG.erBase],
+      ["CTR", "ctr", (r) => (r.clicks != null && audienceOf(r) ? r.clicks / audienceOf(r) : null), "Clicks ÷ Views"],
+    ];
+    const out = [];
+    for (const [label, f, calc, formula] of tests) {
+      const bad = posts.filter((r) => { const c = calc(r); return r[f] != null && c != null && Math.abs(r[f] - c) / Math.max(Math.abs(c), 1e-9) > 0.05; });
+      if (bad.length) out.push({ label, formula, count: bad.length, example: bad[0], calc: calc(bad[0]) });
+    }
+    const highEr = posts.filter((r) => { const b = erBaseOf(r), e = engagementOf(r); return e != null && b && e / b > 0.15; });
+    if (highEr.length) out.push({ label: "ER above 15%", formula: "unusually high; check the Engagement column", count: highEr.length, example: highEr[0] });
+    return out;
   }
 
   // ---------- Loading ----------
@@ -296,14 +341,15 @@
         text = await fetchText(url);
         const built = buildPosts(parseCSV(text));
         if (!built.posts.length) throw new Error("The sheet loaded but has no KOL post rows yet.");
-        return { ...built, source, loadedAt: new Date() };
+        return { ...built, checks: dataChecks(built.posts), source, loadedAt: new Date() };
       } catch (e) {
         error = e.message || String(e);
         if (!CFG.useDemoIfUnavailable) throw e;
       }
     } else if (!url) error = "No Google Sheet is set in assets/js/config.js.";
     text = await fetchText("data/demo.csv");
-    return { ...buildPosts(parseCSV(text)), source: "demo", error: wantDemo ? null : error, loadedAt: new Date() };
+    const built = buildPosts(parseCSV(text));
+    return { ...built, checks: dataChecks(built.posts), source: "demo", error: wantDemo ? null : error, loadedAt: new Date() };
   }
 
   window.CRWD_DATA = { load, aggregate, parseNum, parseDate, parseCSV, buildPosts };

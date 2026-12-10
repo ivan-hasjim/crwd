@@ -2,7 +2,7 @@
 
 A static website that reads a Google Sheet and shows clients their KOL campaign results:
 
-**All projects → Project → Campaign → KOL post**, with views, engagements, engagement rate (ER), spend, CPM, CTR, conversions, CPA, tier and platform. Hosted free on GitHub Pages. You don't need to build anything: edit the sheet and the site updates on the next page load.
+**All projects → Project → Campaign → KOL post**, with spend, GMV, ROAS, sales, cost per sale, views, CPV/CPM, engagement, ER, CTR, hook/angle, tier and platform. Levels with only one entry are skipped. For example, a sheet with no Project or Campaign columns opens straight on the campaign report. Hosted free on GitHub Pages. You don't need to build anything: edit the sheet and the site updates on the next page load.
 
 ## 1. Connect the Google Sheet (one-time)
 
@@ -27,12 +27,14 @@ One row per post. Column names are matched automatically, in English or Indonesi
 | Handle | Handle, Username, IG Username |
 | Platform | Platform, Channel (IG/TT/YT are understood) |
 | Tier | Tier, KOL Tier (if missing, worked out from Followers) |
-| Format | Content Type, Format, Deliverable |
+| Format | Format, Content Type, Deliverable (Platform is read from it when there's no Platform column, e.g. "IG Reels (30s)" → Instagram) |
+| Hook / angle | Hook / Angle, Hook, Creative Angle |
 | Post date | Post Date, Date, Tanggal Posting |
 | Link | Post Link, Link Konten, URL |
-| Numbers | Followers, Views, Reach, Impressions, Likes, Comments/Komentar, Shares, Saves, Engagement, Link Clicks, Conversions/Orders/Sales |
-| Cost | KOL Fee, Cost, Rate Card, Harga KOL, Spend |
-| Optional ratios | ER, CPM, CTR, CPA (only used on a single post's page) |
+| Numbers | Followers, Views, Reach, Impressions, Likes, Comments/Komentar, Shares, Saves, Saves / Shares, Engagement, Link Clicks, Sales/Orders/Conversions |
+| Spend | Total Spend, KOL Fee, Cost, Rate Card, Harga KOL |
+| Sales value | Gross Merchandise Value (GMV), GMV, Revenue, Omzet |
+| Ratios | ROAS, CTR, CPV, CPM, CPA, ER. Used only when the site can't calculate them from the raw columns, e.g. CTR when there's no Clicks column |
 
 - Numbers can be written as `Rp 5.000.000`, `1.234.567`, `12,5K`, `1,2 jt`, `150rb` or `4,5%`.
 - Dates are read as day first (`03/11/2026`). Change `dateOrder` in `config.js` if needed.
@@ -44,15 +46,18 @@ One row per post. Column names are matched automatically, in English or Indonesi
 
 - **Engagements** = likes + comments + shares + saves, or the sheet's own Engagement column if it has one.
 - **ER** = engagements ÷ views. Change `erBase` to `"reach"` or `"followers"` if you report it differently.
-- **CPM** = cost ÷ views × 1,000 · **CTR** = clicks ÷ views · **CPA** = cost ÷ conversions.
+- **ROAS** = GMV ÷ spend (break-even = 1.00×) · **Cost per sale (CPA)** = spend ÷ sales · **Avg order value** = GMV ÷ sales.
+- **CPV** = spend ÷ views, or **CPM** = spend ÷ views × 1,000. The site shows CPV if the sheet has a CPV column, otherwise CPM (`costMetric` in `config.js`).
+- **CTR** = clicks ÷ views. If the sheet only has a CTR %, it is weighted by views when posts are combined.
 - Campaign and project figures are worked out from **totals**, not by averaging each post's ratio. For example, campaign CPM = total spend ÷ total views × 1,000. Posts missing either number are left out of that ratio.
-- On a single post's page, ER, CPM, CTR and CPA typed into the sheet take priority. If the sheet's ER uses a different base (such as followers), a post's ER can differ from the campaign figure. Set `erBase` to match the sheet.
+- Ratio columns typed into the sheet are **not** used when the raw numbers are there. This keeps every level consistent. To see where the sheet's own ratios disagree with the raw numbers, open the site with **`?check=1`**. It also lists which header was matched to which field.
 
 ## 4. Sharing with clients
 
 - Full site: `https://ivan-hasjim.github.io/crwd/`
 - One client only: `https://ivan-hasjim.github.io/crwd/?client=Brand%20Name`. This matches the Client (or Project) column.
 - Sample data preview: add `?demo=1`.
+- Data check for your team: add `?check=1`.
 
 ⚠️ **This is not private.** Anyone with the site link, or the sheet link (the sheet ID is in `config.js`), can see **all** rows and **all** tabs of the sheet, including other clients and KOL fees. The `?client=` filter is a convenience, not security. Until the login portal exists:
 - connect a separate reporting sheet that holds only client-safe data, not the internal tracker with margins or rate cards, and

@@ -23,7 +23,14 @@ window.CRWD_CONFIG = {
   // Show the sample data if the sheet can't be loaded (a banner says so)
   useDemoIfUnavailable: true,
 
+  // Name used when the sheet has no Project / Campaign columns
+  defaultProjectName: "KOL Performance",
+
   // --- Metrics ---------------------------------------------------------------
+  // Cost efficiency shown: "cpv" (cost per view), "cpm" (per 1,000 views),
+  // or "auto" (CPV if the sheet has a CPV column, otherwise CPM)
+  costMetric: "auto",
+
   // What engagement rate is divided by: "views", "reach" or "followers"
   erBase: "views",
 
@@ -46,8 +53,8 @@ window.CRWD_CONFIG = {
   // Columns are matched automatically (e.g. "Views", "Total Views", "KOL Fee").
   // If one isn't picked up, map it here: field: "Exact header in your sheet".
   // Fields: client, project, campaign, kol, handle, platform, tier, format, date, url,
-  //   followers, views, reach, impressions, likes, comments, shares, saves, engagement,
-  //   er, clicks, conversions, cost, cpm, ctr, cpa, status
+  //   hook, followers, views, reach, impressions, likes, comments, shares, saves, savesShares,
+  //   engagement, er, clicks, conversions (sales), cost, gmv, roas, cpm, cpv, ctr, cpa, status
   columns: {
     // views: "Views (7 days)",
     // cost: "Harga KOL",
