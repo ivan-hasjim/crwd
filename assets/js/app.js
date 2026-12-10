@@ -499,8 +499,10 @@
     document.title = `${CFG.siteTitle} · ${CFG.agencyName}`;
     $("#brandMark").textContent = CFG.agencyName;
     $("#brandTitle").textContent = CFG.siteTitle;
-    chartDefaults();
     app.innerHTML = `<div class="loading">Loading campaign data…</div>`;
+    // Load the web font before charts draw on canvas, so axis labels use it too
+    try { if (document.fonts) await Promise.all(["400", "600"].map((w) => document.fonts.load(`${w} 12px "Plus Jakarta Sans"`))); } catch (e) { /* fall back to system font */ }
+    chartDefaults();
     try {
       const res = await D.load();
       S.meta = res;

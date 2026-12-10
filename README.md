@@ -63,7 +63,24 @@ One row per post. Column names are matched automatically, in English or Indonesi
 - connect a separate reporting sheet that holds only client-safe data, not the internal tracker with margins or rate cards, and
 - avoid sending the site link to clients who shouldn't see each other's campaigns.
 
-## 5. Custom domain later
+## 5. Brand look
+
+- Font: **Plus Jakarta Sans**, bundled in `assets/fonts/` so it doesn't depend on Google Fonts.
+- Colours are set at the top of `assets/css/style.css`:
+
+| Role | Light | Dark |
+|---|---|---|
+| Brand / accent (logo, ROAS) | `#A8322D` brick red | `#E0726A` |
+| Accent tint | `#FAF0EE` | `#2E1C1A` |
+| Text | `#1F1B1A` | `#F2EDEB` |
+| Secondary text | `#6B625F` | `#A39893` |
+| Page / cards | `#F7F5F3` / `#FFFFFF` | `#141110` / `#1C1817` |
+| Chart: spend and single-metric bars | `#2F5C96` navy | `#5F8FD0` |
+| Chart: GMV | `#A8322D` brick red | `#E0726A` |
+
+The chart pair passes colourblind-separation checks in both modes. Warnings like "below break-even" also use red, but always with a ▼ arrow and text, so they don't rely on colour alone.
+
+## 6. Custom domain later
 
 When the domain is ready: Repo **Settings → Pages → Custom domain**. Enter e.g. `reports.yourdomain.com`, then add a CNAME DNS record pointing to `ivan-hasjim.github.io`.
 
@@ -74,7 +91,8 @@ index.html               page shell
 assets/js/config.js      ← settings (sheet, tab, columns, metric options)
 assets/js/data.js        loads the sheet, matches columns, cleans numbers, calculates metrics
 assets/js/app.js         pages, charts, tables, CSV download
-assets/css/style.css     styling (light + dark mode)
+assets/css/style.css     styling: brand palette at the top (light + dark mode)
+assets/fonts/            Plus Jakarta Sans (bundled, SIL Open Font License)
 assets/vendor/           Chart.js (bundled, no CDN)
 data/demo.csv            sample data (fictional), shown when the sheet can't load
 ```

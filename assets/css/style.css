@@ -1,43 +1,58 @@
+/* Plus Jakarta Sans (SIL Open Font License, see assets/fonts/OFL-LICENSE.txt) */
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/plus-jakarta-sans-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/plus-jakarta-sans-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/plus-jakarta-sans-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/plus-jakarta-sans-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/plus-jakarta-sans-latin-ext-700-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
+/* Palette: brick red accent on warm neutrals; charts navy (spend / single metric) + brick red (GMV) */
 :root {
   color-scheme: light;
-  --page: #f6f6f4;
+  --page: #f7f5f3;
   --surface: #ffffff;
-  --surface-2: #fafaf9;
-  --ink: #191919;
-  --ink-2: #666666;
-  --ink-3: #8a8a8a;
-  --line: rgba(11, 11, 11, 0.10);
-  --grid: #e7e7e7;
-  --axis: #c2c2c2;
-  --accent: #257de0;
-  --accent-soft: #e8f1fc;
-  --series-1: #257de0;
-  --series-2: #f47230;
-  --good: #006c10;
-  --bad: #b42d2e;
-  --warn-bg: #fff6e0;
-  --warn-ink: #6b4a00;
+  --surface-2: #fbfaf9;
+  --ink: #1f1b1a;
+  --ink-2: #6b625f;
+  --ink-3: #9a908b;
+  --line: rgba(31, 27, 26, 0.10);
+  --grid: #ece7e4;
+  --axis: #cfc7c3;
+  --accent: #a8322d;
+  --accent-ink: #7d2420;
+  --accent-soft: #faf0ee;
+  --on-accent: #ffffff;
+  --series-1: #2f5c96;
+  --series-2: #a8322d;
+  --good: #2e7d4f;
+  --bad: #a8322d;
+  --warn-bg: #fbf3e4;
+  --warn-ink: #6b4a12;
   --radius: 12px;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --page: #0b0b0b;
-    --surface: #191919;
-    --surface-2: #202020;
-    --ink: #efefef;
-    --ink-2: #9c9c9c;
-    --ink-3: #7a7a7a;
+    --page: #141110;
+    --surface: #1c1817;
+    --surface-2: #231e1d;
+    --ink: #f2edeb;
+    --ink-2: #a39893;
+    --ink-3: #7d7370;
     --line: rgba(255, 255, 255, 0.10);
-    --grid: #303030;
-    --axis: #474747;
-    --accent: #338ced;
-    --accent-soft: #15273d;
-    --series-1: #338ced;
-    --series-2: #e76624;
-    --good: #53c556;
-    --bad: #eb6263;
+    --grid: #2e2826;
+    --axis: #4a4240;
+    --accent: #e0726a;
+    --accent-ink: #f0a39d;
+    --accent-soft: #2e1c1a;
+    --on-accent: #1c1817;
+    --series-1: #5f8fd0;
+    --series-2: #e0726a;
+    --good: #5fbf85;
+    --bad: #e0726a;
     --warn-bg: #2d2410;
     --warn-ink: #f2cf7d;
   }
@@ -47,6 +62,7 @@
 html, body { margin: 0; }
 body {
   font-family: var(--font);
+  font-feature-settings: "tnum" 0;
   background: var(--page);
   color: var(--ink);
   font-size: 14px;
@@ -60,11 +76,11 @@ a { color: inherit; }
 .topbar { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
 .topbar-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 12px; }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; min-width: 0; }
-.brand-mark { font-weight: 800; letter-spacing: 0.08em; font-size: 15px; background: var(--ink); color: var(--surface); padding: 5px 9px; border-radius: 7px; }
+.brand-mark { font-weight: 700; letter-spacing: 0.08em; font-size: 15px; background: var(--accent); color: var(--on-accent); padding: 5px 9px; border-radius: 7px; }
 .brand-title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar-right { display: flex; align-items: center; gap: 12px; }
 .updated { color: var(--ink-2); font-size: 12px; }
-.client-pill { font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent); padding: 4px 10px; border-radius: 999px; }
+.client-pill { font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent-ink); padding: 4px 10px; border-radius: 999px; }
 .btn { font: inherit; font-size: 13px; border-radius: 8px; padding: 6px 12px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
 .btn:hover { background: var(--surface-2); }
 .btn-ghost { background: transparent; }
@@ -98,7 +114,8 @@ a { color: inherit; }
 
 /* KPI groups */
 .group-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); margin: 4px 0 8px; }
-.kpi-hero { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.kpi-hero { border-color: var(--accent); background: var(--accent-soft); }
+.kpi-hero .label { color: var(--accent-ink); }
 .kpi-hero .value { color: var(--accent); }
 .kpi .flag { font-size: 12px; font-weight: 600; color: var(--bad); margin-top: 2px; }
 .headline { font-size: 15px; line-height: 1.55; margin: -6px 0 18px; max-width: 820px; }
@@ -144,6 +161,7 @@ th button { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-i
 th button:hover { color: var(--ink); }
 th .arrow { font-size: 9px; opacity: .8; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.kpi .value, tfoot td { font-variant-numeric: tabular-nums; }
 th.num button { justify-content: flex-end; }
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr.clickable { cursor: pointer; }
@@ -160,9 +178,9 @@ tfoot td, tfoot td:first-child { font-weight: 700; background: var(--surface-2);
 
 /* Post detail */
 .post-head { display: flex; gap: 16px; align-items: center; }
-.avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 800; font-size: 18px; flex: none; }
+.avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center; font-weight: 800; font-size: 18px; flex: none; }
 .post-actions { display: flex; gap: 8px; }
-.btn-primary { background: var(--accent); color: #fff; border-color: transparent; text-decoration: none; }
+.btn-primary { background: var(--accent); color: var(--on-accent); border-color: transparent; text-decoration: none; }
 .btn-primary:hover { background: var(--accent); filter: brightness(1.08); }
 
 .loading, .empty { padding: 60px 0; text-align: center; color: var(--ink-2); }
